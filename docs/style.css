@@ -1,0 +1,371 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --page: #dfe8ee;
+  --sheet: #ffffff;
+  --ink: #17324d;
+  --quiet: #4c647b;
+  --rule: #b9c8d4;
+  --field: #f4f8fa;
+  --budget: #257de0;
+  --page-alert: #b3261e;
+  --ticket-alert: #7a5200;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10202f;
+    --sheet: #182c3f;
+    --ink: #e8f0f6;
+    --quiet: #a5b9ca;
+    --rule: #38536b;
+    --field: #10202f;
+    --budget: #4d9ff0;
+    --page-alert: #ff9b91;
+    --ticket-alert: #f0bf5a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 "Schibsted Grotesk", system-ui, sans-serif;
+}
+
+header,
+main,
+footer {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.25rem;
+}
+
+.name {
+  margin: 0;
+  font-weight: 800;
+}
+
+/* The page's one bold move: the form is the headline. */
+h1 {
+  margin: 1.5rem 0 1rem;
+  font-size: clamp(2rem, 5.6vw, 4rem);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.scenario {
+  margin: 0 0 2.5rem;
+  font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+  line-height: 1.7;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+#setup input,
+#setup select {
+  padding: 0 0.12em;
+  border: 0;
+  border-bottom: 0.08em solid var(--budget);
+  border-radius: 0;
+  background: transparent;
+  letter-spacing: inherit;
+  appearance: textfield;
+}
+
+#setup input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+#setup select {
+  width: auto;
+  appearance: none;
+  cursor: pointer;
+}
+
+#setup input:hover,
+#setup select:hover {
+  background: var(--sheet);
+}
+
+#setup option {
+  font-size: 1rem;
+  background: var(--sheet);
+}
+
+#setup input:invalid {
+  border-color: var(--page-alert);
+}
+
+:focus-visible {
+  outline: 3px solid var(--budget);
+  outline-offset: 2px;
+}
+
+section {
+  margin-bottom: 1.25rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  background: var(--sheet);
+}
+
+section > p {
+  max-width: 62ch;
+  margin: 0 0 1rem;
+  color: var(--quiet);
+}
+
+#chart {
+  position: relative;
+  margin-top: 1rem;
+}
+
+#chart svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+#chart text {
+  fill: var(--quiet);
+  font-size: 13px;
+}
+
+#chart .grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+#chart .line {
+  fill: none;
+  stroke: var(--budget);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+#chart .area {
+  fill: var(--budget);
+  opacity: 0.1;
+}
+
+#chart .page {
+  --mark: var(--page-alert);
+}
+
+#chart .ticket {
+  --mark: var(--ticket-alert);
+}
+
+#chart .marker line {
+  stroke: var(--mark);
+  stroke-width: 1.5;
+}
+
+#chart .marker circle {
+  fill: var(--mark);
+  stroke: var(--sheet);
+  stroke-width: 2;
+}
+
+#chart .marker text {
+  fill: var(--ink);
+  font-weight: 600;
+  /* A halo keeps labels readable where a marker line crosses them. */
+  paint-order: stroke;
+  stroke: var(--sheet);
+  stroke-width: 5px;
+}
+
+#chart .cross {
+  stroke: var(--quiet);
+  stroke-width: 1;
+}
+
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.35rem 0.6rem;
+  background: var(--ink);
+  color: var(--sheet);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip strong {
+  display: block;
+}
+
+#warnings {
+  margin: 0 0 1.25rem;
+  padding: 1rem clamp(1.1rem, 3vw, 2rem) 1rem 2.6rem;
+  border-left: 6px solid var(--ticket-alert);
+  background: var(--sheet);
+}
+
+#warnings li {
+  max-width: 72ch;
+}
+
+#warnings li + li {
+  margin-top: 0.5rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--quiet);
+  font-weight: 500;
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+td:first-child {
+  font-weight: 700;
+}
+
+.num {
+  text-align: right;
+}
+
+th.num:last-child,
+td.num:last-child {
+  padding-right: 0;
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+#names label {
+  display: block;
+  margin-bottom: 1rem;
+  color: var(--quiet);
+}
+
+#names input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--quiet);
+  background: var(--field);
+  color: var(--ink);
+  font: 0.9rem/1.4 ui-monospace, Menlo, Consolas, monospace;
+}
+
+pre {
+  max-height: 26rem;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  background: var(--field);
+  font: 0.8125rem/1.55 ui-monospace, Menlo, Consolas, monospace;
+}
+
+button {
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.problem {
+  margin: 0 0 1rem;
+  color: var(--page-alert);
+  font-weight: 600;
+}
+
+footer {
+  padding-block: 0.5rem 3rem;
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+footer p {
+  max-width: 68ch;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 48rem) {
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

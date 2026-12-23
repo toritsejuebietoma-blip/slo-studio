@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  PROMETHEUS_VERSION: "2.55.1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Install promtool
+        run: |
+          name="prometheus-${PROMETHEUS_VERSION}.linux-amd64"
+          base="https://github.com/prometheus/prometheus/releases/download/v${PROMETHEUS_VERSION}"
+          curl -fsSLO "${base}/${name}.tar.gz"
+          curl -fsSL "${base}/sha256sums.txt" | grep " ${name}.tar.gz" | sha256sum --check
+          tar xzf "${name}.tar.gz" "${name}/promtool"
+          echo "PROMTOOL=${PWD}/${name}/promtool" >> "$GITHUB_ENV"
+      - run: npm run test:promtool

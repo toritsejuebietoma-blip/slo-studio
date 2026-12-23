@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SLO Studio: design an error budget and its alerts</title>
+    <meta
+      name="description"
+      content="Set an SLO, see how an incident spends the error budget, and export Prometheus alert rules."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <p class="name">SLO Studio</p>
+      <button type="button" id="share">Copy link to this setup</button>
+    </header>
+
+    <main>
+      <form id="setup" aria-label="SLO and incident">
+        <h1>
+          A
+          <label
+            ><span class="sr">Objective, percent</span
+            ><input id="objective" type="number" min="50" max="99.9999" step="any" required
+          /></label
+          >% SLO over
+          <label
+            ><span class="sr">SLO window</span
+            ><select id="days">
+              <option value="7">7 days</option>
+              <option value="14">14 days</option>
+              <option value="28">28 days</option>
+              <option value="30">30 days</option>
+              <option value="90">90 days</option>
+            </select></label
+          >
+          leaves <output id="outage"></output> of downtime.
+        </h1>
+        <p class="scenario">
+          Suppose
+          <label
+            ><span class="sr">Percent of requests that fail</span
+            ><input id="errorPercent" type="number" min="0.001" max="100" step="any" required
+          /></label
+          >% of requests fail for
+          <label
+            ><span class="sr">Incident length in minutes</span
+            ><input id="minutes" type="number" min="1" max="43200" step="1" required
+          /></label>
+          minutes, at
+          <label
+            ><span class="sr">Requests per day</span
+            ><input id="requestsPerDay" type="number" min="1" max="1e13" step="1" required
+          /></label>
+          requests a day.
+        </p>
+        <p id="invalid" class="problem" role="alert" hidden></p>
+      </form>
+
+      <section aria-labelledby="outcome">
+        <h2 id="outcome" aria-live="polite"></h2>
+        <div id="chart"></div>
+      </section>
+
+      <ul id="warnings" hidden></ul>
+
+      <section aria-labelledby="alerts-title">
+        <h2 id="alerts-title">Alerts for this SLO</h2>
+        <p>
+          Each alert checks a long window, to be sure the problem is real, and a short one, so that it
+          clears soon after recovery.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Action</th>
+                <th scope="col">Windows</th>
+                <th scope="col" class="num">Burn rate over</th>
+                <th scope="col" class="num">Error ratio over</th>
+                <th scope="col" class="num">Fires in this incident</th>
+                <th scope="col" class="num">Budget spent by then</th>
+              </tr>
+            </thead>
+            <tbody id="tiers"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="rules-title">
+        <h2 id="rules-title">Prometheus rules</h2>
+        <div class="rules">
+          <form id="names">
+            <label>Service name <input id="service" spellcheck="false" autocomplete="off" /></label>
+            <label>All requests <input id="total" spellcheck="false" autocomplete="off" /></label>
+            <label>Failed requests <input id="errors" spellcheck="false" autocomplete="off" /></label>
+            <p id="names-problem" class="problem" role="alert" hidden></p>
+            <div class="actions">
+              <button type="button" id="copy">Copy rules</button>
+              <button type="button" id="download">Download rules</button>
+            </div>
+          </form>
+          <pre id="yaml" tabindex="0" aria-label="Generated rules"></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Everything runs in your browser. Nothing you type is sent anywhere. Results assume steady traffic
+        and a full budget when the incident starts.
+      </p>
+    </footer>
+  </body>
+</html>
